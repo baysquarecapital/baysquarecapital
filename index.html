@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bay Square Capital — Learn to Read the Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F14; --panel:#121820; --panel-2:#171F29; --line:#232C38;
+    --text:#E8ECEF; --text-dim:#8893A0;
+    --bull:#2FD97F; --bear:#FF5C5C; --brand:#F5A623; --radius:10px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{ background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3{ font-family:'Space Grotesk',sans-serif; font-weight:600; letter-spacing:-0.01em; }
+  .mono{ font-family:'IBM Plex Mono',monospace; }
+  a{ color:inherit; text-decoration:none; }
+  :focus-visible{ outline:2px solid var(--brand); outline-offset:3px; }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; } }
+  .wrap{ max-width:1120px; margin:0 auto; padding:0 24px; }
+
+  /* Nav */
+  header{ position:sticky; top:0; z-index:50; background:rgba(11,15,20,0.85); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  nav{ display:flex; align-items:center; justify-content:space-between; padding:16px 24px; max-width:1120px; margin:0 auto; }
+  .brand{ display:flex; align-items:center; gap:9px; font-family:'Space Grotesk'; font-weight:700; font-size:17px; }
+  .brand .mark{ width:20px; height:20px; border:1.5px solid var(--brand); border-radius:4px; display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono'; font-size:10px; color:var(--brand); }
+  .navlinks{ display:flex; gap:26px; font-size:14px; color:var(--text-dim); }
+  .navlinks a:hover{ color:var(--text); }
+  @media (max-width:760px){ .navlinks{ display:none; } }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; padding:10px 18px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; border:1px solid transparent; transition:transform .15s ease, background .15s ease; }
+  .btn:hover{ transform:translateY(-1px); }
+  .btn-primary{ background:var(--brand); color:#1A1300; }
+  .btn-primary:hover{ background:#ffb542; }
+  .btn-ghost{ border-color:var(--line); color:var(--text); background:transparent; }
+  .btn-ghost:hover{ border-color:#3a4655; }
+
+  /* Context strip — market context, not calls */
+  .strip{ border-bottom:1px solid var(--line); background:var(--panel); overflow:hidden; white-space:nowrap; }
+  .strip-track{ display:inline-flex; gap:44px; padding:8px 0; animation:scroll 34s linear infinite; }
+  .strip:hover .strip-track{ animation-play-state:paused; }
+  @keyframes scroll{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+  .tick{ font-family:'IBM Plex Mono'; font-size:12px; color:var(--text-dim); }
+  .tick b{ color:var(--text); }
+
+  /* Hero */
+  .hero{ padding:88px 0 60px; display:grid; grid-template-columns:1.1fr 0.9fr; gap:56px; align-items:center; }
+  @media (max-width:900px){ .hero{ grid-template-columns:1fr; padding:52px 0 36px; } }
+  .eyebrow{ font-family:'IBM Plex Mono'; font-size:12px; color:var(--brand); letter-spacing:0.08em; text-transform:uppercase; display:flex; align-items:center; gap:8px; margin-bottom:18px; }
+  .eyebrow::before{ content:''; width:6px; height:6px; background:var(--brand); border-radius:50%; }
+  .hero h1{ font-size:clamp(30px,4.6vw,48px); line-height:1.1; margin-bottom:18px; }
+  .hero h1 .hl{ color:var(--brand); }
+  .hero p.lead{ color:var(--text-dim); font-size:16.5px; max-width:48ch; margin-bottom:30px; }
+  .hero-ctas{ display:flex; gap:12px; flex-wrap:wrap; margin-bottom:22px; }
+  .hero-note{ font-size:12px; color:var(--text-dim); font-family:'IBM Plex Mono'; }
+
+  /* Classification card — signature element */
+  .class-card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+  .class-card .tag{ padding:9px 20px; font-family:'IBM Plex Mono'; font-size:10.5px; letter-spacing:0.06em; color:var(--text-dim); border-bottom:1px solid var(--line); text-transform:uppercase; }
+  .class-card .body{ padding:18px 20px; }
+  .class-card .row1{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .class-card .sym{ font-family:'Space Grotesk'; font-weight:700; font-size:16px; }
+  .class-card .bias{ font-family:'IBM Plex Mono'; font-size:11px; padding:3px 8px; border-radius:5px; background:rgba(47,217,127,0.12); color:var(--bull); font-weight:600; }
+  .class-card.bearish .bias{ background:rgba(255,92,92,0.12); color:var(--bear); }
+  .class-card .grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:14px; }
+  .class-card .cell label{ display:block; font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; }
+  .class-card .cell span{ font-family:'IBM Plex Mono'; font-size:13.5px; font-weight:500; }
+  .class-card .note{ font-size:12.5px; color:var(--text-dim); padding-top:12px; border-top:1px dashed var(--line); }
+
+  .hero-visual .stack{ position:relative; }
+  .hero-visual .class-card:nth-child(2){ position:absolute; top:34px; left:26px; right:-26px; z-index:-1; opacity:0.5; transform:scale(0.97); }
+  @media (max-width:900px){ .hero-visual .class-card:nth-child(2){ display:none; } }
+
+  /* Stats */
+  .stats{ border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:34px 0; display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+  @media (max-width:720px){ .stats{ grid-template-columns:1fr 1fr; } }
+  .stat b{ display:block; font-family:'Space Grotesk'; font-size:28px; font-weight:700; }
+  .stat span{ font-size:12px; color:var(--text-dim); }
+
+  section{ padding:76px 0; }
+  .section-head{ max-width:58ch; margin-bottom:42px; }
+  .section-head .eyebrow{ color:var(--bull); }
+  .section-head .eyebrow::before{ background:var(--bull); }
+  .section-head h2{ font-size:clamp(23px,3.2vw,32px); margin-bottom:10px; }
+  .section-head p{ color:var(--text-dim); font-size:15px; }
+
+  /* Onboarding — real sequence */
+  .steps{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+  @media (max-width:900px){ .steps{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px){ .steps{ grid-template-columns:1fr; } }
+  .step{ background:var(--panel); padding:24px 20px; }
+  .step .num{ font-family:'IBM Plex Mono'; font-size:11.5px; color:var(--text-dim); margin-bottom:12px; }
+  .step h3{ font-size:15.5px; margin-bottom:7px; }
+  .step p{ color:var(--text-dim); font-size:13.5px; }
+
+  /* Curriculum */
+  .curric-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  @media (max-width:900px){ .curric-grid{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:640px){ .curric-grid{ grid-template-columns:1fr; } }
+  .curric-card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px; }
+  .curric-card .lvl{ font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--brand); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:10px; }
+  .curric-card h3{ font-size:16.5px; margin-bottom:8px; }
+  .curric-card p{ color:var(--text-dim); font-size:13.5px; }
+
+  /* Classification framework */
+  .framework{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  @media (max-width:900px){ .framework{ grid-template-columns:1fr; } }
+
+  /* Pricing */
+  .pricing-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:900px){ .pricing-grid{ grid-template-columns:1fr; } }
+  .plan{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:26px 24px; display:flex; flex-direction:column; }
+  .plan.featured{ border-color:var(--brand); background:var(--panel-2); position:relative; }
+  .plan.featured::before{ content:'MOST POPULAR'; position:absolute; top:-11px; left:24px; background:var(--brand); color:#1A1300; font-family:'IBM Plex Mono'; font-size:10px; font-weight:700; letter-spacing:0.06em; padding:3px 8px; border-radius:4px; }
+  .plan h3{ font-size:14px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px; }
+  .plan .price{ font-family:'Space Grotesk'; font-size:32px; font-weight:700; margin-bottom:4px; }
+  .plan .price span{ font-size:13px; color:var(--text-dim); font-family:'Inter'; font-weight:400; }
+  .plan ul{ list-style:none; margin:20px 0 24px; flex:1; }
+  .plan li{ font-size:13.5px; color:var(--text-dim); padding:8px 0; border-top:1px solid var(--line); display:flex; gap:9px; }
+  .plan li:first-child{ border-top:none; }
+  .plan li::before{ content:'—'; color:var(--bull); flex-shrink:0; }
+  .plan .btn{ width:100%; }
+
+  /* FAQ */
+  .faq-item{ border-top:1px solid var(--line); padding:19px 0; }
+  .faq-item:last-child{ border-bottom:1px solid var(--line); }
+  .faq-item summary{ cursor:pointer; font-family:'Space Grotesk'; font-weight:600; font-size:15px; display:flex; justify-content:space-between; align-items:center; list-style:none; }
+  .faq-item summary::-webkit-details-marker{ display:none; }
+  .faq-item summary::after{ content:'+'; font-family:'IBM Plex Mono'; color:var(--text-dim); font-size:17px; }
+  .faq-item[open] summary::after{ content:'–'; }
+  .faq-item p{ color:var(--text-dim); font-size:14px; margin-top:11px; max-width:64ch; }
+
+  .cta-band{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:52px; text-align:center; }
+  .cta-band h2{ font-size:clamp(22px,3.4vw,32px); margin-bottom:13px; }
+  .cta-band p{ color:var(--text-dim); margin-bottom:24px; }
+
+  footer{ border-top:1px solid var(--line); padding:36px 0; }
+  .foot-grid{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:18px; align-items:center; }
+  .disclaimer{ margin-top:22px; padding-top:22px; border-top:1px solid var(--line); font-size:12px; color:var(--text-dim); max-width:82ch; line-height:1.6; }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="brand"><span class="mark">BS</span>BAY SQUARE CAPITAL</div>
+    <div class="navlinks">
+      <a href="#onboarding">Get started</a>
+      <a href="#curriculum">Curriculum</a>
+      <a href="#framework">Framework</a>
+      <a href="#pricing">Membership</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a href="#pricing" class="btn btn-primary">Join free</a>
+  </nav>
+</header>
+
+<div class="strip">
+  <div class="strip-track mono">
+    <span class="tick">NIFTY <b>22,450</b></span>
+    <span class="tick">BANKNIFTY <b>51,420</b></span>
+    <span class="tick">Case studies published <b>212</b></span>
+    <span class="tick">Members learning <b>4,900+</b></span>
+    <span class="tick">NIFTY <b>22,450</b></span>
+    <span class="tick">BANKNIFTY <b>51,420</b></span>
+    <span class="tick">Case studies published <b>212</b></span>
+    <span class="tick">Members learning <b>4,900+</b></span>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Investment education</div>
+      <h1>Learn to <span class="hl">classify</span> a setup before you learn to chase one.</h1>
+      <p class="lead">Bay Square Capital teaches you how professionals sort the market — swing, positional, and long-term investment classifications — through real, timestamped case studies. Not alerts to follow. A framework to understand.</p>
+      <div class="hero-ctas">
+        <a href="#onboarding" class="btn btn-primary">Start learning free</a>
+        <a href="#framework" class="btn btn-ghost">See the framework →</a>
+      </div>
+      <div class="hero-note">Educational content only · Not personalized investment advice</div>
+    </div>
+    <div class="hero-visual">
+      <div class="stack">
+        <div class="class-card">
+          <div class="tag">Case study · Swing classification</div>
+          <div class="body">
+            <div class="row1"><span class="sym">RELIANCE</span><span class="bias">BULLISH BIAS</span></div>
+            <div class="grid3">
+              <div class="cell"><label>Classification</label><span>Swing</span></div>
+              <div class="cell"><label>Horizon</label><span>5–15 days</span></div>
+              <div class="cell"><label>Risk tier</label><span>Moderate</span></div>
+            </div>
+            <div class="note">Broke a 3-month base on rising volume — studied here as a textbook momentum-swing pattern.</div>
+          </div>
+        </div>
+        <div class="class-card bearish">
+          <div class="tag">Case study · Positional classification</div>
+          <div class="body">
+            <div class="row1"><span class="sym">BANKNIFTY</span><span class="bias">CAUTIOUS BIAS</span></div>
+            <div class="grid3">
+              <div class="cell"><label>Classification</label><span>Positional</span></div>
+              <div class="cell"><label>Horizon</label><span>4–8 weeks</span></div>
+              <div class="cell"><label>Risk tier</label><span>Elevated</span></div>
+            </div>
+            <div class="note">Losing trend support on the weekly — studied as an example of distribution structure.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats" style="padding:32px 0;">
+    <div class="stat"><b>212</b><span>Case studies published*</span></div>
+    <div class="stat"><b>4,900+</b><span>Members learning*</span></div>
+    <div class="stat"><b>18</b><span>Curriculum modules*</span></div>
+    <div class="stat"><b>4.8/5</b><span>Average course rating*</span></div>
+  </section>
+
+  <section id="onboarding">
+    <div class="section-head">
+      <div class="eyebrow">Onboarding</div>
+      <h2>What happens after you join</h2>
+      <p>A fixed path — everyone starts the same way, so nobody's guessing what to do first.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">01</div><h3>Create your account</h3><p>Free sign-up, no card required. Tell us your experience level.</p></div>
+      <div class="step"><div class="num">02</div><h3>Take the starter assessment</h3><p>A short quiz places you into Beginner, Intermediate, or Advanced track.</p></div>
+      <div class="step"><div class="num">03</div><h3>Get your learning path</h3><p>Modules unlock in order — swing basics before positional, positional before portfolio construction.</p></div>
+      <div class="step"><div class="num">04</div><h3>Join weekly breakdowns</h3><p>Live case-study sessions applying the framework to that week's market moves.</p></div>
+    </div>
+  </section>
+
+  <section id="curriculum">
+    <div class="section-head">
+      <div class="eyebrow">Curriculum</div>
+      <h2>What you'll actually learn</h2>
+      <p>Structured modules, not a scattered feed — each one builds on the last.</p>
+    </div>
+    <div class="curric-grid">
+      <div class="curric-card"><div class="lvl">Beginner</div><h3>Reading a chart</h3><p>Candles, volume, trend structure — the vocabulary everything else depends on.</p></div>
+      <div class="curric-card"><div class="lvl">Beginner</div><h3>Risk before reward</h3><p>Position sizing and stop placement, taught before a single setup is introduced.</p></div>
+      <div class="curric-card"><div class="lvl">Intermediate</div><h3>Swing classification</h3><p>How to identify and label short-duration momentum setups (5–15 day horizon).</p></div>
+      <div class="curric-card"><div class="lvl">Intermediate</div><h3>Positional classification</h3><p>Trend-following structures held over weeks, and how they differ from swings.</p></div>
+      <div class="curric-card"><div class="lvl">Advanced</div><h3>Long-term investment lens</h3><p>Business quality, valuation context, and multi-year holding frameworks.</p></div>
+      <div class="curric-card"><div class="lvl">Advanced</div><h3>Portfolio construction</h3><p>Blending swing, positional, and investment sleeves inside one portfolio.</p></div>
+    </div>
+  </section>
+
+  <section id="framework">
+    <div class="section-head">
+      <div class="eyebrow">The framework</div>
+      <h2>Three classifications, one vocabulary</h2>
+      <p>Every case study we publish is sorted into one of these — so you learn to sort your own ideas the same way.</p>
+    </div>
+    <div class="framework">
+      <div class="class-card">
+        <div class="tag">Classification 01</div>
+        <div class="body">
+          <div class="row1"><span class="sym">Swing</span></div>
+          <p style="color:var(--text-dim); font-size:13.5px;">Short-duration momentum moves, typically held days to a couple of weeks. Highest turnover, tightest risk control.</p>
+        </div>
+      </div>
+      <div class="class-card">
+        <div class="tag">Classification 02</div>
+        <div class="body">
+          <div class="row1"><span class="sym">Positional</span></div>
+          <p style="color:var(--text-dim); font-size:13.5px;">Trend-following structures held weeks to a couple of months, anchored to a broader technical trend.</p>
+        </div>
+      </div>
+      <div class="class-card">
+        <div class="tag">Classification 03</div>
+        <div class="body">
+          <div class="row1"><span class="sym">Investment</span></div>
+          <p style="color:var(--text-dim); font-size:13.5px;">Multi-year holdings evaluated on business fundamentals rather than short-term price action.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="section-head">
+      <div class="eyebrow">Membership</div>
+      <h2>Pick a track</h2>
+      <p>Start free, upgrade once the curriculum earns it.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="plan">
+        <h3>Free</h3>
+        <div class="price">$0<span>CAD/forever</span></div>
+        <ul>
+          <li>Starter assessment + Beginner modules</li>
+          <li>1 case study a week</li>
+          <li>Public framework library</li>
+        </ul>
+        <a href="#" class="btn btn-ghost">Join free</a>
+      </div>
+      <div class="plan featured">
+        <h3>Growth</h3>
+        <div class="price">$19<span>CAD/month</span></div>
+        <ul>
+          <li>Full curriculum, all levels</li>
+          <li>Daily case-study breakdowns</li>
+          <li>Live weekly session + replays</li>
+          <li>Private learning community</li>
+        </ul>
+        <a href="#" class="btn btn-primary">Join Growth</a>
+      </div>
+      <div class="plan">
+        <h3>Mentorship</h3>
+        <div class="price">$49<span>CAD/month</span></div>
+        <ul>
+          <li>Everything in Growth</li>
+          <li>Monthly 1:1 portfolio review</li>
+          <li>Direct Q&A access</li>
+          <li>Early access to new modules</li>
+        </ul>
+        <a href="#" class="btn btn-ghost">Join Mentorship</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="section-head">
+      <div class="eyebrow">FAQ</div>
+      <h2>Before you ask</h2>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>Is this investment advice or a signal service?</summary>
+        <p>No. Bay Square Capital teaches a classification framework using real, timestamped case studies. We don't issue buy/sell instructions or personalized recommendations — you learn to do your own classification.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Do I need trading experience to start?</summary>
+        <p>No. The starter assessment places beginners into foundational modules before any classification concepts are introduced.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How are case studies chosen?</summary>
+        <p>From real market moves, published after the fact with full context, and tagged by classification so you can study patterns across many examples.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can I cancel anytime?</summary>
+        <p>Yes. Growth and Mentorship are month-to-month with no lock-in.</p>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <div class="cta-band">
+      <h2>Start with the framework, not the noise.</h2>
+      <p>Free to join. Beginner track included. No card required.</p>
+      <a href="#onboarding" class="btn btn-primary">Join free</a>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="brand"><span class="mark">BS</span>BAY SQUARE CAPITAL</div>
+      <div class="navlinks" style="display:flex;">
+        <a href="#onboarding">Get started</a>
+        <a href="#curriculum">Curriculum</a>
+        <a href="#framework">Framework</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+    <div class="disclaimer">
+      *Placeholder figures — replace with your real, verifiable numbers before launch. Bay Square Capital provides educational market commentary and case studies only. We are not a registered investment adviser and this is not personalized financial advice. Trading and investing carry risk of loss, including loss of principal. Always do your own research before making investment decisions.
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
